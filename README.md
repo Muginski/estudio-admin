@@ -1,6 +1,6 @@
 # Admin — Estúdio de Criativos
 
-Painel privado (deploy separado: https://estudio-admin.vercel.app) pra ver uso e emitir códigos Pro.
+Painel privado (deploy separado: https://estudio-admin-gamma.vercel.app) pra ver uso e emitir códigos Pro.
 Login = **sua conta Supabase** (e-mail + senha). Acesso restrito por RLS ao e-mail cadastrado em `public.admins`. A única key no bundle é a publishable (pública por design) — a secret/service_role nunca aparece no site.
 
 ## Setup (10 min, 1x)
