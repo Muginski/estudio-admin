@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Estúdio de Criativos</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{
+    --bg:#0a0a0b; --card:#141416; --line:#26262a; --txt:#f5f5f4; --mut:#9a9aa0;
+    --lime:#d8f24b; --lime-ink:#0a0a0b; --red:#ff6b6b; --ok:#6bffb0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 80px}
+  h1{font-size:20px;font-weight:700}
+  .top{display:flex;align-items:center;gap:10px;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .logo{width:34px;height:34px;border-radius:8px;background:var(--lime);color:var(--lime-ink);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .grow{flex:1}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:#3a3a40}
+  .btn.prim{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);font-weight:700}
+  .btn.prim:hover{filter:brightness(1.05)}
+  .btn.mini{padding:4px 10px;font-size:12px;border-radius:8px}
+  .btn.danger{color:var(--red);border-color:#3a2226}
+  input{background:#0e0e10;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px 12px;font-size:14px;width:100%;outline:none}
+  input:focus{border-color:var(--lime)}
+  label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+  /* login */
+  #login-card{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  #login-card h1{margin-bottom:4px}
+  #login-card p{color:var(--mut);font-size:13px;margin-bottom:8px}
+  #login-card .btn{width:100%;margin-top:18px;padding:11px}
+  .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+  /* stats */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .n{font-size:30px;font-weight:800}
+  .stat .l{color:var(--mut);font-size:13px}
+  /* sections */
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+  section h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:14px}
+  .row{display:flex;gap:10px;align-items:center}
+  .row input{flex:1}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:8px 10px;border-bottom:1px solid #1c1c20;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  code{background:#0e0e10;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
+  .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
+  .tag.on{background:rgba(107,255,176,.12);color:var(--ok)}
+  .tag.off{background:rgba(255,107,107,.10);color:var(--red)}
+  .tag.free{background:rgba(216,242,75,.12);color:var(--lime)}
+  .note{color:var(--mut);font-size:12px;margin-top:10px}
+  .hid{display:none!important}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="view-login">
+  <div id="login-card">
+    <h1>Admin · Estúdio de Criativos</h1>
+    <p>Login com sua conta Supabase (usuário criado no painel + e-mail autorizado).</p>
+    <label>E-mail</label>
+    <input id="lg-email" type="email" autocomplete="username" placeholder="voce@email.com">
+    <label>Senha</label>
+    <input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="err" id="lg-err"></div>
+    <button class="btn prim" id="lg-btn">Entrar</button>
+  </div>
+</div>
+
+<!-- ============ PAINEL ============ -->
+<div id="view-dash" class="hid">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">EC</div>
+      <h1>Admin · Estúdio de Criativos</h1>
+      <span class="mono" id="who"></span>
+      <div class="grow"></div>
+      <button class="btn mini" id="btn-refresh">↻ Atualizar</button>
+      <button class="btn mini" id="btn-logout">Sair</button>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><div class="n" id="st-prints">–</div><div class="l">Prints hoje (todos os aparelhos)</div></div>
+      <div class="stat"><div class="n" id="st-devs">–</div><div class="l">Aparelhos ativos hoje</div></div>
+      <div class="stat"><div class="n" id="st-pro">–</div><div class="l">Pros válidos agora</div></div>
+    </div>
+
+    <section>
+      <h2>Códigos Pro (R$ 29,90 / 30 dias)</h2>
+      <div class="row">
+        <input id="cd-novo" placeholder="deixe em branco para gerar automático" readonly style="flex:0 0 300px">
+        <button class="btn prim" id="cd-create">Criar código</button>
+        <button class="btn mini" id="cd-copy" disabled>copiar</button>
+      </div>
+      <p class="note">O cliente cola o código na aba “Ver plano” do site. Código usado fica vinculado ao aparelho que ativou (não reusa em outro).</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Código</th><th>Status</th><th>Aparelho</th><th>Ativado em</th><th>Expira em</th><th></th></tr></thead>
+        <tbody id="tb-codigos"></tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>Uso recente (prints por aparelho/dia)</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Dia</th><th>Aparelho (uuid)</th><th>Prints</th></tr></thead>
+        <tbody id="tb-uso"></tbody>
+      </table></div>
+      <p class="note">Limite grátis = 5 prints/dia por aparelho. Uso acima disso sem Pro = contador sendo resetado localmente.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL  = 'https://krgqkkafdbnlfutpqmcu.supabase.co';
+const SB_KEY  = 'sb_publishable_aDJ7J_ZmmJcLtEzTCsr18g_pEOj6s_V';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+const $ = s => document.querySelector(s);
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function rest(path, opt = {}) {
+  const { data: sess } = await sb.auth.getSession();
+  const r = await fetch(SB_URL + '/rest/v1/' + path, {
+    ...opt,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + sess.session.access_token,
+               'Content-Type': 'application/json', ...(opt.headers || {}) },
+  });
+  const txt = await r.text();
+  let body = null; try { body = txt ? JSON.parse(txt) : null; } catch {}
+  if (!r.ok) throw new Error((body && body.message) || ('HTTP ' + r.status));
+  return body;
+}
+
+// ---------- login ----------
+async function doLogin() {
+  const email = $('#lg-email').value.trim(), pass = $('#lg-pass').value;
+  $('#lg-err').textContent = ''; $('#lg-btn').disabled = true;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if (error) throw error;
+    await enterDash(data.session);
+  } catch (e) {
+    $('#lg-err').textContent = /credentials/i.test(e.message) ? 'E-mail ou senha incorretos.' : e.message;
+  } finally { $('#lg-btn').disabled = false; }
+}
+$('#lg-btn').onclick = doLogin;
+$('#lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+sb.auth.onAuthStateChange(async (_ev, session) => {
+  if (session) enterDash(session);
+});
+
+async function enterDash(session) {
+  // prova de acesso: RPC admin_ok() confere se o e-mail está em public.admins
+  let ok = null;
+  try { ok = await rest('rpc/admin_ok'); }
+  catch (e) { $('#who').textContent = session.user.email + ' ⚠ ' + (e.message.includes('PGRST202') ? 'rode o SQL do README' : 'erro na checagem'); }
+  if (ok === false) $('#who').textContent += ' ⚠ e-mail não autorizado em public.admins';
+  else if (ok === true) $('#who').textContent = session.user.email;
+  $('#view-login').classList.add('hid');
+  $('#view-dash').classList.remove('hid');
+  refreshAll();
+}
+
+$('#btn-logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ---------- dados ----------
+function fmtTs(t) { return t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; }
+
+async function refreshAll() {
+  try {
+    const uso = await rest(`usage?day=eq.${today()}&select=prints,device_id`) || [];
+    $('#st-prints').textContent = uso.reduce((s, r) => s + r.prints, 0);
+    $('#st-devs').textContent = uso.length;
+
+    const pros = await rest(`activations?select=codigo&until=gt.now()`) || [];
+    $('#st-pro').textContent = pros.length;
+
+    const cods = await rest('activations?select=*&order=used_at.desc.nullslast&limit=100') || [];
+    const tb = $('#tb-codigos'); tb.innerHTML = '';
+    if (!cods.length) tb.innerHTML = '<tr><td colspan="6" class="mono">nenhum código ainda</td></tr>';
+    for (const c of cods) {
+      const ativo = c.until && new Date(c.until) > new Date();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><code>${c.codigo}</code></td>
+        <td>${c.used_at ? (ativo ? '<span class="tag on">ativo</span>' : '<span class="tag off">expirou/usado</span>') : '<span class="tag free">disponível</span>'}</td>
+        <td class="mono">${c.device_id ? String(c.device_id).slice(0, 8) + '…' : '—'}</td>
+        <td>${fmtTs(c.used_at)}</td><td>${fmtTs(c.until)}</td>
+        <td style="text-align:right"><button class="btn mini danger" data-del="${c.codigo}">excluir</button></td>`;
+      tb.appendChild(tr);
+    }
+    tb.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if (!confirm('Excluir o código ' + b.dataset.del + '?')) return;
+      await rest('activations?codigo=eq.' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+      $('#cd-copy').disabled = true;
+      refreshAll();
+    });
+
+    const ult = await rest('usage?select=day,device_id,prints&order=day.desc,device_id.asc&limit=30') || [];
+    const tu = $('#tb-uso'); tu.innerHTML = '';
+    if (!ult.length) tu.innerHTML = '<tr><td colspan="3" class="mono">sem uso registrado ainda</td></tr>';
+    for (const u of ult) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${u.day}</td><td class="mono">${String(u.device_id).slice(0, 12)}…</td><td>${u.prints}</td>`;
+      tu.appendChild(tr);
+    }
+  } catch (e) { console.error(e); }
+}
+$('#btn-refresh').onclick = refreshAll;
+
+// ---------- criar código ----------
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function novoCodigo() {
+  let s = '';
+  for (let i = 0; i < 8; i++) { if (i === 4) s += '-'; s += ABC[Math.floor(Math.random() * ABC.length)]; }
+  return s;
+}
+$('#cd-create').onclick = async () => {
+  const codigo = ($('#cd-novo').value.trim() || novoCodigo()).toUpperCase();
+  $('#cd-copy').disabled = true;
+  try {
+    await rest('activations', { method: 'POST', headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
+                                body: JSON.stringify({ codigo, days: 30 }) });
+    $('#cd-novo').value = '';
+    $('#cd-copy').dataset.val = codigo;
+    $('#cd-copy').disabled = false;
+    refreshAll();
+  } catch (e) { alert(e.message); }
+};
+$('#cd-copy').onclick = () => {
+  navigator.clipboard.writeText($('#cd-copy').dataset.val).then(() => {
+    const b = $('#cd-copy'); b.textContent = 'copiado ✓'; setTimeout(() => b.textContent = 'copiar', 1200);
+  });
+};
+</script>
+</body>
+</html>
