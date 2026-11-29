@@ -119,18 +119,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const SB_URL  = 'https://krgqkkafdbnlfutpqmcu.supabase.co';
+// publishable (pública por design) — só pro login GoTrue. Os dados passam pelo proxy /api/ec-rest,
+// que carrega a service_role no servidor (env EC_SB_SECRET na Vercel). A secret NUNCA fica no bundle.
 const SB_KEY  = 'sb_publishable_aDJ7J_ZmmJcLtEzTCsr18g_pEOj6s_V';
+const ALLOWED_EMAILS = ['pedromuginski@gmail.com', 'wesley.psantos1201@gmail.com'];
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 
 const $ = s => document.querySelector(s);
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function rest(path, opt = {}) {
-  const { data: sess } = await sb.auth.getSession();
-  const r = await fetch(SB_URL + '/rest/v1/' + path, {
-    ...opt,
-    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + sess.session.access_token,
-               'Content-Type': 'application/json', ...(opt.headers || {}) },
+  // dados via proxy (service_role server-side); o login controla quem vê o painel
+  const r = await fetch('/api/ec-rest?p=' + encodeURIComponent(path), {
+    method: opt.method || 'GET',
+    headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) },
+    body: opt.body,
   });
   const txt = await r.text();
   let body = null; try { body = txt ? JSON.parse(txt) : null; } catch {}
@@ -158,12 +161,10 @@ sb.auth.onAuthStateChange(async (_ev, session) => {
 });
 
 async function enterDash(session) {
-  // prova de acesso: RPC admin_ok() confere se o e-mail está em public.admins
-  let ok = null;
-  try { ok = await rest('rpc/admin_ok'); }
-  catch (e) { $('#who').textContent = session.user.email + ' ⚠ ' + (e.message.includes('PGRST202') ? 'rode o SQL do README' : 'erro na checagem'); }
-  if (ok === false) $('#who').textContent += ' ⚠ e-mail não autorizado em public.admins';
-  else if (ok === true) $('#who').textContent = session.user.email;
+  // acesso: login GoTrue + e-mail na whitelist (o segredo real = a conta; signup aberto, mas sem o e-mail certo não vê nada)
+  if (!ALLOWED_EMAILS.includes(session.user.email))
+    $('#who').textContent = session.user.email + ' ⚠ e-mail fora da whitelist (adicione em ALLOWED_EMAILS)';
+  else $('#who').textContent = session.user.email;
   $('#view-login').classList.add('hid');
   $('#view-dash').classList.remove('hid');
   refreshAll();
