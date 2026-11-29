@@ -23,6 +23,6 @@ Abra https://estudio-admin-gamma.vercel.app e entre com o e-mail/senha que receb
 
 ## Segurança
 - Quem faz login com e-mail **fora** da whitelist entra no painel mas vê o aviso e não atua como admin
-- A service_role está no bundle do admin (aceitável p/ MVP interno, deploy noindex): se vazar, rotacione em Settings → API → Regenerate e atualize `SB_KEY` no `index.html`
+- A service_role fica na variável de ambiente `EC_SB_SECRET` da Vercel (servidor, via proxy `/api/ec-rest`) — não vai no bundle; se vazar, rotacione em Supabase → Settings → API → Regenerate e atualize a env var
 - Excluir código já usado não derruba o Pro do cliente (a data `until` já está gravada no aparelho dele no momento da ativação)
 - Se quiser trocar a senha: Authentication → Users → seu usuário → Edit
