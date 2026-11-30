@@ -54,7 +54,7 @@ Princípio de ouro: **toda segredos ficam só no servidor (env da Vercel)**, nun
    > gateways e editor de checkout e não encontrei."
 
 4. **Configurar o webhook**:
-   - **URL:** `https://<dominio-admin.vercel.app>/api/shark-webhook`
+   - **URL:** `https://estudio-admin-gamma.vercel.app/api/shark-webhook`
    - **Evento:** venda/pagamento **aprovado** (ex.: `payment.approved`)
    - Salvar. Anotar o segredo do item 3.
 
@@ -192,7 +192,7 @@ Depois de pagar, a tela mostra "aguardando confirmação" — o código já nasc
 | `<SHARK_API_KEY>` | painel Shark — **seção ainda não localizada** (suporte sabe; ver seção 10) |
 | `<SHARK_WEBHOOK_SECRET>` | idem — segredo de assinatura do webhook outbound |
 | `<SHARK_PRODUCT_ID>` | painel Shark → Produto criado (se o checkout exigir) |
-| `<dominio-admin.vercel.app>` | domínio do projeto admin na Vercel |
+| `estudio-admin-gamma.vercel.app` | domínio do projeto admin na Vercel |
 | `<SB_URL>` / `<SB_SECRET>` | Supabase → Settings → API (URL + service_role) |
 
 ---
