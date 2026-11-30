@@ -40,10 +40,19 @@ Princípio de ouro: **toda segredos ficam só no servidor (env da Vercel)**, nun
    (ou **"Continuar com Google"** — se a conta foi criada assim, é por aí que se entra).
 2. **Produto** (já criado): "Ferramenta Criativa", valor **R$ 29,99**, tipo único/avulso. Fica em
    **Rascunho** até completar descrição (mín. 100 chars) e categoria → depois publicar.
-3. Em **Configurações → API / Integração**, copiar:
-   - Chave de API (secret do servidor) → `<SHARK_API_KEY>`
-   - **Segredo de assinatura dos webhooks (HMAC)** → `<SHARK_WEBHOOK_SECRET>`
-   - Se o checkout exigir, o **ID do produto** → `<SHARK_PRODUCT_ID>`
+3. **Localizar a chave de API + segredo de webhook** — o painel NÃO tem essa seção por padrão
+   (mapeado completo em 2026-11-30). Confira nestes lugares, nesta ordem:
+   - **Configurações** → todas as abas (Perfil / Endereço / Segurança / Cobrança / Preferências)
+   - **Gateways** → abrir o gateway ativo (Shark Wallet)
+   - **Checkouts** → "Checkout A" → abas Componentes / Linhas / Camadas / Checkout / Ajustes
+   - Menu **"Mais"** na lateral; e login pelo botão **"SharkBot"** (via Telegram)
+   Se achar página com "API", "Webhooks" ou "Integrações": copiar `<SHARK_API_KEY>`,
+   `<SHARK_WEBHOOK_SECRET>` e o ID do produto (`a2d1adf5-…`).
+   Se não achar em lugar nenhum, perguntar ao suporte (chat no site ou sac@sharkbotbr.com):
+   > "Oi! Ativei o Pix da minha conta. Onde configuro o webhook outbound (evento pagamento aprovado)
+   > e onde copio a chave de API e o segredo de assinatura HMAC? Procurei em configurações,
+   > gateways e editor de checkout e não encontrei."
+
 4. **Configurar o webhook**:
    - **URL:** `https://<dominio-admin.vercel.app>/api/shark-webhook`
    - **Evento:** venda/pagamento **aprovado** (ex.: `payment.approved`)
