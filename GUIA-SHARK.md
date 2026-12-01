@@ -202,7 +202,21 @@ Depois de pagar, a tela mostra "aguardando confirmação" — o código já nasc
 - **Login resolvido via Google** (sessão salva). **Pix ATIVADO na Shark Wallet**, OPERANDO. Produto
   "Ferramenta Criativa" criado — **R$ 29,99** (`price_cents: 2999`, id `a2d1adf5-…`), status `draft`
   (descrição/categoria vazias), `sales_page_url` já aponta pro app. Checkout "Checkout A" ativo em
-  `clubedosegredo.com/0ea05e9b`.
+  `clubedosegredo.com/0ea05e9b` — MAS **fora do ar no DNS (descoberto 2026-11-30)**: responde **Cloudflare
+  Error 1014 “CNAME Cross-User Banned”** (HTTP 403; ray `a62cc6408f8497d0`). A zona `clubedosegredo.com`
+  (NS benedict/leah.ns.cloudflare.com; apex com A anycast CF, TTL 300) tem origem em CNAME proxied de
+  **outra conta Cloudflare**, o que a política de segurança da CF proíbe → nenhum request chega na borda
+  da Shark. Consequência: o botão “Pagar” da tela Pro abre a página de erro da CF em vez do checkout Pix.
+  Alternativas no domínio da plataforma: `/p/0ea05e9b` redireciona client-side p/ a
+  `sales_page_url` (home do estúdio); slug inventado `/p/zzzz1234` fica parado — redirect é
+  configuração por entidade. Obs. da hora do diagnóstico: `sharkautomacoes.com/c359171e` também
+  redirecionava; **a partir de 2026-11-30 ~22h ele serve a página real do SharkCheckout**
+  (“Ferramenta Criativa · R$ 29,99 · Comprar agora”) — conferido de novo em Chrome headless. **Corretivo é DNS, não
+  código**: quem administra a zona precisa do registro exato que a Shark espera (A/AAAA ou CNAME dentro da
+  mesma conta / Custom Hostname na conta deles). **ATUALIZADO 2026-11-30 ~23h:** o pagamento já não
+  depende mais desse domínio — o botão usa o checkout direto em `pay.sharkautomacoes.com/03a3b37c`
+  (ver item abaixo); corrigir o DNS ficou como ajuste opcional de marca. Evidência: `estudio-criativos/.obs/shark-cda-0ea05e9b.png`
+  + `shark-plat-0ea05e9b.png`.
 - **Bloqueio atual = localizar chaves de API + segredo de webhook.** Mapeamento completo do painel
   logado: NÃO existe seção "Configurações → API / Integração" (item 3 do Passo A era hipótese).
   Percorrido sem achado: todas as sub-seções de settings, gateways, produto, builder (abas
@@ -216,3 +230,16 @@ Depois de pagar, a tela mostra "aguardando confirmação" — o código já nasc
   "Onde configuro o webhook outbound e copio a chave de API/segredo HMAC da minha conta?"
   Alternativa: login "SharkBot" (via Telegram) pode expor integrações. Com as chaves: Passo B →
   deploy admin → Passo D → checklist da seção 7.
+- **Checkout DIRETO no ar (2026-11-30 ~23h, commit `ff10b81`, CONFIRMADO PONTA-A-PONTA):** o botão
+  "Pagar" da tela Pro abre **`https://pay.sharkautomacoes.com/03a3b37c`** — tela de pagamento na hora
+  (dados pessoais + PIX/cartão/boleto), SEM a página intermediária "Comprar agora" que
+  `sharkautomacoes.com/c359171e` e `clubedosegredo.com/0ea05e9b` davam. Fluxo testado de verdade no
+  ar (Chrome headless): abrir `estudio-criativos.vercel.app/#pro` → clicar "Pagar R$ 29,99 agora"
+  → cair direto em `pay.sharkautomacoes.com/03a3b37c` → preencher dados → "Pagar agora" →
+  **QR Pix + copia-e-cola "Expira em ~30min · Aguardando pagamento · Confirmação automática em até
+  1 minuto"**. Capturas: `.obs/pay-checkout-pronto.png`, `.obs/pay-pix-gerado.png`,
+  `.obs/pro-pagamento-prod.png`. ⚠️ Lição do dia (pegou 2h): **o `.env` DO REPO `estudio-criativos`
+  ESTÁ VERSIONADO** — mudar checkout exige alterar o `.env` commitado E o default em `pro.js`
+  (Vite faz substituição estática; o esbuild derruba o literal da direita do `||` se o env existe);
+  commitar os dois ou a produção não muda. Se um dia quiser de volta o domínio custom: trocar
+  `VITE_SHARK_CHECKOUT` + default p/ `clubedosegredo.com/0ea05e9b` SÓ depois do DNS fechar.
